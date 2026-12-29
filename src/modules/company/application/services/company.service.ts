@@ -1,6 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InterfaceCompanyUseCase } from '../usecases/company.use-case.interface';
 import { InterfaceCompanyRepository } from '../../domain/contracts/company.interface.repository';
+import {
+  ILegacyCompanySyncPort,
+  LEGACY_COMPANY_SYNC_PORT,
+} from '../../../../shared/legacy-sync/domain/ports/legacy-company-sync.port';
 import { CompanyResponse } from '../../domain/schemas/dto/response/company.response';
 import { CompanyModel } from '../../domain/schemas/model/company.model';
 import { validateFields } from '../../../../shared/validators/fields.validators';
@@ -15,6 +19,9 @@ export class CompanyService implements InterfaceCompanyUseCase {
   constructor(
     @Inject('CompanyRepository')
     private readonly companyRepository: InterfaceCompanyRepository,
+    @Optional()
+    @Inject(LEGACY_COMPANY_SYNC_PORT)
+    private readonly legacySyncPort?: ILegacyCompanySyncPort,
   ) { }
 
   async verifyCompanyExists(companyRuc: string): Promise<boolean> {
@@ -71,6 +78,8 @@ export class CompanyService implements InterfaceCompanyUseCase {
           message: 'Failed to create company.',
         });
       }
+
+      this.legacySyncPort?.syncCompany(createdCompany);
 
       return createdCompany;
     } catch (error) {
@@ -138,6 +147,8 @@ export class CompanyService implements InterfaceCompanyUseCase {
           message: 'Failed to update company.',
         });
       }
+
+      this.legacySyncPort?.syncCompany(result);
 
       return result;
     } catch (error) {
