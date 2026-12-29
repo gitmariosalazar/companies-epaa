@@ -1,5 +1,7 @@
 export const LEGACY_COMPANY_SYNC_PORT = Symbol('LEGACY_COMPANY_SYNC_PORT');
 
+export type CompanyContactItem = string | Readonly<Record<string, unknown>>;
+
 export interface CompanySyncSource {
   readonly companyRuc: string;
   readonly companyName: string;
@@ -7,8 +9,8 @@ export interface CompanySyncSource {
   readonly companyAddress?: string | null;
   readonly companyParishId?: string | null;
   readonly companyCountry?: string | null;
-  readonly companyEmails?: readonly string[];
-  readonly companyPhones?: readonly string[];
+  readonly companyEmails?: readonly CompanyContactItem[];
+  readonly companyPhones?: readonly CompanyContactItem[];
   readonly identificationType?: string | null;
 }
 
